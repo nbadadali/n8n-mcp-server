@@ -122,6 +122,9 @@ function buildMcpServer() {
 const app = express();
 const transports = {};
 
+// Health check — PUBLIC (before auth)
+app.get("/health", (_, res) => res.json({ ok: true }));
+
 // Simple Bearer auth middleware
 app.use((req, res, next) => {
   if (!AUTH_TOKEN) return next(); // skip if not set
@@ -147,7 +150,5 @@ app.post("/messages", express.json(), async (req, res) => {
   if (!transport) return res.status(404).send("Session not found");
   await transport.handlePostMessage(req, res, req.body);
 });
-
-app.get("/health", (_, res) => res.json({ ok: true }));
 
 app.listen(PORT, () => console.log(`n8n MCP server running on port ${PORT}`));
